@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="RFM-Editing 2 research project page. Listen to text-guided audio edits and explore the coarse-to-fine diffusion transformer.">
+<meta name="theme-color" content="#ffffff">
+<title>RFM-Editing 2 | Text-Guided Audio Editing</title>
+<link rel="preload" href="assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=42">
+<script src="app.js?v=10" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="brand" aria-label="RFM-Editing 2 home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>RFM-Editing 2</a>
+    <nav aria-label="Main navigation"><a href="#abstract">Abstract</a><a href="#method">Architecture</a><a href="#prompt-pair">Audio demos <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="title">
+    <h1 id="title">RFM-Editing 2</h1>
+    <p class="subtitle">Text-Guided Audio Editing with Rectified Flow Matching and <span>Coarse-to-Fine</span> Diffusion Transformers</p>
+    <p class="authors">
+      <span>Liting Gao<sup>1</sup></span>
+      <span>Yonggang Zhu<sup>2</sup></span>
+      <span>Yaru Chen<sup>1</sup></span>
+      <span>Dongyu Wang<sup>1</sup></span>
+      <span>Shubin Zhang<sup>3</sup></span>
+      <span>Zhenbo Li<sup>4</sup></span>
+      <span>Jean-Yves Guillemaut<sup>1</sup></span>
+      <span>Wenwu Wang<sup>1</sup></span>
+    </p>
+    <div class="affiliations">
+      <p>
+        <sup>1</sup><span class="university">University of Surrey, United Kingdom</span>
+        <span class="department">Centre for Vision, Speech and Signal Processing (CVSSP)</span>
+      </p>
+      <p>
+        <sup>2</sup><span class="university">Beijing University of Posts and Telecommunications, China</span>
+        <span class="department">School of Artificial Intelligence</span>
+      </p>
+      <p>
+        <sup>3</sup><span class="university">Ocean University of China, China</span>
+        <span class="department">Fisheries College</span>
+      </p>
+      <p>
+        <sup>4</sup><span class="university">China Agricultural University, China</span>
+        <span class="department">College of Information and Electrical Engineering</span>
+      </p>
+    </div>
+  </section>
+  <section class="wrap abstract" id="abstract">
+    <h2>Abstract</h2><p>Audio editing aims to modify specific audio content according to a text instruction or description while preserving non-target acoustic content. Despite the remarkable progress of diffusion models, convolutional U-Net-based audio editors primarily rely on cross-attention for audio–text interaction and exhibit strong local inductive biases, which often hinder long-range semantic alignment and precise event localization. In contrast, diffusion transformers provide stronger global modeling and multimodal fusion, but existing transformer-based audio editors typically stack diffusion transformer blocks. Applying joint attention over concatenated audio and text tokens at full resolution throughout the network can introduce substantial computational overhead. To address these limitations, we propose a novel instruction-guided audio editing framework based on rectified flow matching (RFM), named RFM-Editing 2, with a coarse-to-fine hybrid diffusion transformer. The proposed model performs joint attention over audio and text tokens to establish coarse semantic alignment at the low-resolution stage, followed by alternating joint-attention and cross-attention blocks at the high-resolution stage to refine editing details. We further provide an audio editing dataset construction pipeline based on full-duration waveform mixing to facilitate the editing of overlapping sound events. Extensive experiments demonstrate competitive editing performance on challenging tasks, improved efficiency, and promising generalization to real-world acoustic scenes.</p>
+  </section>
+  <section class="wrap method" id="method">
+    <div class="section-heading method-heading">
+      <h2>Model Architecture</h2>
+      <dl class="method-parameters">
+        <div><dt>Trainable Parameters</dt><dd>83.86M</dd></div>
+        <div><dt>Total Parameters</dt><dd>494.42M</dd></div>
+        <div><dt>Average Editing Time</dt><dd>1.67 s</dd></div>
+      </dl>
+    </div>
+    <figure>
+      <div class="method-diagrams">
+        <a href="assets/architecture.png" aria-label="Open the full-resolution architecture diagram"><img src="assets/architecture.png" width="1833" height="837" alt="RFM-Editing 2 architecture showing the source audio and Flan-T5 instruction embeddings, coarse joint attention, high-resolution alternating attention, and Euler sampling followed by waveform decoding." loading="lazy"></a>
+        <a href="assets/blocks.png" aria-label="Open the full-resolution transformer block diagram"><img src="assets/blocks.png" width="2460" height="1983" alt="Layer diagrams of the AdaLN-Zero Cross-Attention DiT (AZCA-DiT) and Dual-Stream Joint-Attention MMDiT (DSJA-MMDiT) blocks." loading="lazy"></a>
+      </div>
+      <figcaption>RFM-Editing 2 combines rectified flow matching with a coarse-to-fine hybrid diffusion transformer, conditioned on VAE-encoded source audio latents and Flan-T5 instruction embeddings. DSJA-MMDiT blocks establish global audio–text alignment at low resolution, while alternating DSJA-MMDiT and AZCA-DiT blocks refine fine-grained acoustic details at high resolution. Global timestep and text conditioning is applied through AdaLN-Zero throughout the backbone. An Euler solver integrates the latent trajectory, followed by waveform reconstruction using the VAE decoder and BigVGAN vocoder.</figcaption>
+    </figure>
+  </section>
+  <section class="paired" id="prompt-pair">
+    <div class="wrap">
+      <div class="section-heading"><h2>Same Edit, Different Instructions</h2><p>RFM-Editing 2 demonstrates consistent editing behavior across semantically equivalent instructions with different linguistic expressions.</p></div>
+      <div class="pair-grid">
+        <div class="track ">
+      <div class="track-title">Source audio</div><p class="track-caption">a machine works then stops followed by a man talking as a kid speaks nearby</p>
+      <img class="scene-preview" src="assets/scenes/prompt-pair/source-wide.webp" alt="Source audio scene preview" width="1344" height="768" loading="lazy" decoding="async">
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="22,20,22,22,24,23,20,23,24,24,23,25,23,19,20,21,25,21,24,20,20,19,20,19,20,17,16,18,20,17,14,13,12,9,23,10,9,8,11,10,7,29,53,52,18,42,56,69,51,19,75,80,22,15,43,21,29,25,50,58,55,20,12,62,34,69,27,21,10,9,9,11,12,9,6,24,100,98,49,33,25,47,54,89,76,19,16,8,5,7,20,19,6,5,19,21,6,39,92,82,70,69,58,59,70,59,51,34,16,15,6,10,32,15,23,29,26,63,79,65,17,12,7,14,21,16,8,11,33,65,83,71,63,63,69,46,22,41,57,50,30,29,12,50" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/prompt-pair/input.wav" aria-label="Source audio"></audio>
+    </div>
+        <div class="track ">
+      <div class="track-title">Target audio</div><p class="track-caption">a machine works then stops followed by a man talking</p>
+      <img class="scene-preview" src="assets/scenes/prompt-pair/adult-wide.webp" alt="" width="1661" height="947" loading="lazy" decoding="async">
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Target audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="19,19,22,21,24,21,21,23,25,24,23,21,19,19,20,21,25,21,24,20,20,19,20,18,20,18,16,18,20,17,13,13,11,9,23,10,9,7,5,5,5,29,55,50,17,39,58,68,52,19,75,80,22,15,43,21,29,25,52,56,54,20,12,62,29,67,19,16,8,5,8,7,7,5,5,22,100,98,49,33,24,47,54,89,76,19,16,8,5,6,5,5,4,4,5,5,5,38,90,81,65,70,56,59,70,61,51,34,16,15,6,10,32,15,21,27,25,60,79,66,17,12,7,6,5,6,4,6,24,65,84,72,63,63,69,42,21,41,57,50,30,29,12,50" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Target audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/prompt-pair/reference.wav" aria-label="Target audio"></audio>
+    </div>
+        <div class="track ours">
+      <div class="track-title">Instruction</div><p class="track-caption">Remove the child’s speech.</p>
+      <img class="scene-preview" src="assets/scenes/prompt-pair/adult-wide.webp" alt="" width="1661" height="947" loading="lazy" decoding="async">
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play output for “Remove the child’s speech.”"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="16,16,23,19,18,17,20,20,22,21,23,20,20,17,18,21,22,20,21,23,18,20,19,17,20,18,16,18,16,12,10,9,9,8,15,8,8,6,5,4,4,24,47,49,22,34,49,65,48,19,59,66,21,12,39,23,28,23,52,54,48,25,9,58,27,59,18,16,9,5,9,6,6,7,5,22,100,95,49,36,21,46,50,84,80,17,16,8,5,6,7,4,4,4,4,4,4,34,89,83,57,65,49,53,63,62,48,29,16,15,5,11,29,16,17,29,24,36,81,74,16,10,6,6,5,5,5,7,20,49,71,63,56,71,69,35,18,46,54,47,19,30,11,50" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek output for “Remove the child’s speech.”">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/prompt-pair/child.wav?v=18" aria-label="output for “Remove the child’s speech.”"></audio>
+    </div>
+        <div class="track ours">
+      <div class="track-title">Instruction</div><p class="track-caption">Remove a kid speaks nearby</p>
+      <img class="scene-preview" src="assets/scenes/prompt-pair/adult-wide.webp" alt="" width="1661" height="947" loading="lazy" decoding="async">
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play output for “Remove a kid speaks nearby”"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="19,17,20,17,16,17,17,18,22,22,20,19,20,16,17,20,23,19,19,19,20,19,18,17,20,18,15,18,15,15,12,10,10,9,15,8,8,6,5,4,4,24,48,49,18,34,55,60,44,21,54,63,23,13,41,22,26,24,51,52,49,29,7,64,24,58,19,17,10,5,8,6,6,6,4,22,100,98,42,32,21,40,44,71,80,21,15,8,4,4,4,4,4,4,5,5,4,32,84,81,55,64,48,48,64,58,47,28,14,12,6,6,30,16,17,27,22,32,76,62,16,13,6,6,5,5,5,8,19,50,67,58,55,71,64,35,18,45,48,43,19,28,11,42" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek output for “Remove a kid speaks nearby”">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/prompt-pair/original-instruction.wav?v=18" aria-label="output for “Remove a kid speaks nearby”"></audio>
+    </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap library" id="library">
+    <div class="section-heading">
+      <h2>Audio Editing Demos</h2>
+      <p>Qualitative comparisons of RFM-Editing 2 with four representative baselines.</p>
+      <p><em>Scene illustrations are AI-generated using OpenAI's ImageGen for visualization purposes only. All comparisons are based on audio outputs.</em></p>
+    </div>
+    <div class="filters">
+      <div class="task-buttons" role="group" aria-label="Filter by edit type"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="add" aria-pressed="false">Add</button><button type="button" data-filter="remove" aria-pressed="false">Remove</button><button type="button" data-filter="replace" aria-pressed="false">Replace</button></div>
+    </div>
+    <div class="cases">
+      <details class="case" id="case-05" data-task="add" open>
+      <summary><div class="case-meta"><span class="task add">Add</span></div><strong>Add a melody played by cello and piano.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-05/source-panorama.webp" alt="A man gesturing while giving a speech to a small seated audience indoors" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-05/target-panorama.webp" alt="The same speaker and audience with a cello player and piano player nearby" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="67,54,67,95,75,46,37,19,11,9,10,13,11,16,34,95,67,51,61,52,69,45,39,16,8,6,8,41,65,84,74,61,46,43,82,97,53,51,95,67,61,66,77,67,51,57,53,47,98,82,65,78,37,51,22,41,38,51,66,58,55,42,48,40,57,34,41,32,29,15,71,68,30,18,27,17,53,46,31,23,49,58,49,34,38,47,52,37,43,52,58,41,43,39,38,40,40,46,40,41,41,37,43,42,93,100,68,49,26,18,21,88,66,93,87,57,43,38,86,84,47,93,80,87,47,67,52,26,57,68,67,56,44,80,91,80,19,19,13,22,55,61,51,66" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/input.wav?v=18" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="63,50,57,95,71,52,40,27,22,22,35,33,23,23,35,83,67,49,57,50,67,48,39,21,23,18,24,33,59,72,74,56,49,48,83,89,48,44,88,70,55,65,67,61,47,58,53,49,91,86,63,73,35,49,30,39,38,54,65,54,45,43,45,41,56,45,56,36,34,31,71,59,32,27,32,32,53,42,33,21,45,51,48,37,44,42,46,43,44,55,47,41,47,41,38,51,52,48,49,46,48,40,49,50,70,100,68,56,34,29,34,78,68,90,87,55,44,41,81,91,47,78,77,85,62,70,53,44,58,59,68,59,46,80,89,77,27,23,25,27,62,62,54,61" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="72,50,63,94,76,59,37,21,11,9,11,11,11,15,35,93,74,59,60,56,71,52,41,17,10,7,7,27,65,84,77,65,47,42,76,90,54,39,94,70,58,81,79,67,46,54,52,51,98,94,68,90,38,51,24,40,44,62,74,56,51,41,50,41,65,40,53,36,39,25,78,63,35,28,33,34,65,48,39,37,52,58,54,41,47,46,56,47,45,56,58,43,50,40,39,49,46,52,44,42,46,46,46,43,75,98,74,60,41,35,39,77,64,94,100,56,46,44,81,98,53,88,77,88,59,81,58,43,60,63,73,65,49,77,91,91,37,27,27,34,60,71,60,66" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="64,49,60,86,62,39,33,16,9,7,7,10,8,14,24,81,58,43,52,44,62,39,38,13,8,6,7,34,75,62,60,46,41,38,74,86,47,44,85,60,52,61,68,58,42,51,46,86,91,88,74,79,75,69,50,64,54,78,85,63,52,46,49,61,75,77,54,45,57,69,75,72,67,56,76,67,54,66,81,84,90,96,82,75,61,53,52,91,80,73,90,84,77,72,58,66,60,55,60,53,59,47,57,83,91,98,69,59,70,59,81,100,95,94,91,93,81,61,95,91,64,96,92,96,80,85,68,59,60,75,68,96,94,90,93,85,42,51,59,58,58,89,70,54" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="69,50,83,92,78,65,57,34,17,13,12,20,17,40,64,84,80,72,67,39,27,21,13,10,6,5,6,64,84,97,87,91,83,69,83,89,74,66,92,76,72,79,85,81,84,84,78,74,89,94,86,88,76,70,45,51,59,55,61,84,54,53,60,71,74,61,56,49,50,25,84,57,51,19,18,16,19,20,21,32,41,55,60,82,96,94,98,97,96,98,100,90,97,90,91,93,89,92,86,80,93,85,87,80,77,71,61,55,77,47,47,56,44,77,56,43,37,44,91,93,77,78,82,86,75,79,60,49,73,78,87,63,50,64,63,52,56,64,52,54,63,88,88,82" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="73,59,73,96,80,53,41,22,14,12,13,14,12,20,38,100,73,56,68,53,82,50,50,32,27,27,27,50,71,79,75,64,53,56,79,95,56,59,98,81,66,76,77,72,53,62,58,47,99,89,72,88,35,56,26,41,40,56,70,67,58,42,47,45,71,39,52,41,42,28,75,69,40,28,33,24,58,53,38,28,52,64,59,36,39,51,54,42,49,61,60,45,54,47,46,47,45,51,43,42,45,45,49,48,85,100,76,52,32,27,35,93,71,94,94,62,46,41,90,89,53,93,84,96,54,74,55,32,65,75,75,64,49,87,93,88,22,18,14,22,59,66,55,68" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-05/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-02" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove an animal is snoring</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-02/source-panorama.webp" alt="A healthy Labrador napping belly-down on a rug, with its chin on its front paws" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-02/target-panorama.webp" alt="Edited scene with the same adult man and recorder and an empty rug" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="49,50,37,23,31,29,34,39,38,32,35,29,26,19,20,34,21,18,21,58,76,72,66,53,72,60,70,47,22,29,42,41,40,11,14,11,12,11,15,14,13,12,11,43,10,9,60,92,83,70,71,72,69,67,74,47,18,21,84,66,49,23,74,68,56,29,20,41,17,7,5,6,6,5,12,5,100,69,71,67,63,67,69,66,65,66,69,63,64,67,71,65,15,7,5,5,4,14,7,5,5,5,5,5,5,5,6,30,28,43,37,55,42,56,63,55,41,63,53,55,76,60,37,73,87,64,42,28,66,77,24,47,50,75,71,57,47,30,26,28,28,25,24,29" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="4,5,5,6,5,5,8,5,6,5,6,6,6,6,5,5,5,6,6,61,80,68,55,50,62,55,68,40,16,8,7,6,9,7,12,10,9,9,13,10,11,10,11,33,9,9,57,100,74,63,65,67,64,58,67,44,15,18,69,60,49,22,70,58,54,31,21,29,24,6,5,6,6,5,10,6,80,73,64,56,48,61,64,61,59,61,68,57,49,65,65,56,13,8,5,4,3,13,9,4,3,4,4,4,4,4,5,27,22,41,28,54,46,47,57,51,31,52,49,48,57,59,23,61,71,64,28,20,57,70,23,44,51,68,70,48,45,23,7,8,20,15,7,6" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="6,5,6,6,6,6,9,7,7,6,7,8,7,7,6,7,6,7,8,71,89,83,54,54,69,56,72,50,17,9,9,9,10,9,10,11,10,12,14,11,12,13,13,33,12,9,64,100,78,72,71,74,74,68,64,49,21,25,80,71,58,26,76,71,63,33,23,35,24,6,5,6,7,7,11,6,93,81,73,61,52,71,73,69,69,73,77,66,58,72,70,62,14,8,5,4,3,14,10,4,4,4,4,4,5,5,5,30,26,47,32,63,48,63,63,54,39,58,58,50,65,74,30,64,80,75,34,23,64,74,28,47,59,75,79,56,57,27,10,13,21,17,8,11" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,74,69,53,42,65,55,67,43,21,5,4,4,6,5,9,9,7,10,11,11,13,11,9,42,7,7,63,89,79,66,71,74,67,71,72,44,19,20,80,66,50,22,75,65,55,26,20,40,15,4,5,5,5,4,10,5,100,70,71,65,59,67,68,68,52,69,69,62,54,66,66,61,14,6,5,4,1,13,6,2,0,0,0,0,0,0,3,9,28,34,6,22,24,7,3,0,0,0,0,0,0,0,0,0,0,20,28,12,0,0,0,0,0,0,0,0,0,0,0,0,13,20,13,7" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="78,96,84,28,64,65,56,73,89,90,97,86,53,55,77,60,69,59,48,79,82,80,65,50,53,78,56,29,5,4,35,14,7,5,5,5,5,8,81,8,18,8,6,5,5,5,5,72,71,76,64,61,47,52,66,59,38,36,73,56,39,31,66,53,47,27,8,49,20,7,6,5,5,5,5,5,75,16,10,5,5,7,9,58,38,25,16,60,39,47,15,17,5,5,5,4,5,29,65,3,1,1,1,1,1,1,1,38,62,70,56,82,60,94,81,62,63,70,72,78,89,89,33,91,91,89,72,27,84,85,28,45,93,100,93,77,61,36,11,7,7,5,5,23" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="49,48,34,23,28,29,31,36,32,28,33,27,27,18,17,29,17,14,21,56,72,70,56,47,72,59,67,42,23,27,38,46,37,10,13,10,9,10,15,12,13,10,10,38,8,8,59,100,79,71,71,66,66,67,70,49,18,17,86,63,45,23,78,68,55,30,21,42,20,6,5,5,5,4,9,5,100,77,68,67,63,66,68,64,67,64,67,62,57,65,70,65,14,6,5,4,3,14,7,5,4,4,4,5,5,4,4,30,26,43,36,59,42,55,62,57,34,55,52,51,69,65,42,69,77,61,41,22,65,77,27,50,52,74,74,55,50,28,24,27,25,24,21,30" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-02/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-04" data-task="replace" open>
+      <summary><div class="case-meta"><span class="task replace">Replace</span></div><strong>Replace a machine works nearby with some liquid streams nearby</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-04/source-panorama.webp" alt="An adult man and child chatting with a small appliance running on a nearby counter" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-04/target-panorama.webp" alt="The same man and child chatting by the same counter with water flowing into the sink" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="68,73,63,56,66,64,60,69,62,58,61,63,68,64,55,63,70,72,63,65,73,77,65,67,59,65,63,62,78,56,69,57,68,64,62,69,64,66,64,61,63,74,70,65,69,67,64,61,63,64,72,74,71,66,68,67,67,61,60,61,57,69,66,65,69,54,59,63,61,64,67,69,64,61,69,65,63,61,58,52,64,67,56,59,61,69,63,54,62,64,61,58,51,57,52,54,54,58,54,65,96,85,74,50,88,71,76,84,80,58,60,98,100,69,35,95,84,92,46,72,58,62,35,53,41,60,60,64,40,47,33,33,40,50,37,56,60,48,56,57,41,43,50,49" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="43,64,74,60,93,57,35,46,47,35,37,41,45,40,48,53,51,45,54,53,52,71,50,36,50,38,45,64,72,43,37,33,37,40,45,30,29,47,54,65,44,60,85,45,63,48,62,48,39,40,36,33,43,66,45,49,48,35,33,40,42,48,34,36,49,43,39,47,38,37,39,42,37,33,32,56,35,37,55,36,32,36,34,32,34,37,64,38,57,54,36,42,42,37,40,36,38,44,43,52,76,62,55,39,82,59,71,100,63,55,55,81,84,58,31,83,85,81,40,67,44,58,38,44,35,48,55,57,43,43,45,40,33,32,36,37,58,45,42,55,40,38,46,36" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,84,61,67,94,53,43,46,53,50,40,43,47,42,40,53,48,49,59,47,63,77,55,46,52,45,47,48,81,55,42,43,40,42,42,41,37,47,51,44,39,70,64,43,52,55,53,44,41,45,39,38,57,69,50,48,53,49,41,49,42,47,49,52,62,46,43,60,41,43,58,47,37,48,39,42,40,35,44,40,38,41,41,39,37,44,41,38,47,43,37,50,47,38,42,43,39,42,38,61,84,68,68,32,94,77,64,100,75,56,63,90,95,71,30,98,98,89,39,75,61,66,37,55,39,63,63,68,43,43,39,42,37,41,38,42,59,44,48,58,41,37,45,37" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="15,26,43,30,17,35,82,91,83,30,20,14,14,14,12,16,11,13,11,11,11,12,10,15,15,13,13,9,11,10,10,10,10,8,9,9,10,12,11,9,10,12,9,11,12,12,11,12,10,10,11,10,12,12,9,7,7,10,8,11,33,55,71,74,41,17,16,90,76,14,18,31,12,50,88,98,98,93,70,56,45,20,12,15,18,22,21,40,47,45,42,48,71,82,66,68,45,35,30,23,25,19,24,25,31,55,55,50,54,55,37,15,15,13,12,13,14,49,96,100,100,65,98,95,82,60,71,60,51,48,47,77,71,71,70,87,84,78,80,81,70,70,78,97" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="80,55,24,30,100,84,85,59,53,63,25,48,29,26,25,31,35,27,39,31,72,83,75,55,27,29,27,33,94,82,71,52,52,45,78,67,61,55,31,75,45,65,58,37,59,63,56,43,57,63,71,53,34,77,64,63,58,41,30,35,30,33,65,56,45,25,27,27,26,30,30,28,29,48,62,78,86,58,45,67,62,39,35,68,73,59,44,43,27,29,24,26,27,42,52,43,48,39,38,38,56,52,48,36,65,57,46,46,64,60,36,42,67,43,22,73,54,96,29,56,38,36,22,29,44,58,58,58,31,23,23,21,22,24,25,25,42,48,47,80,43,50,55,48" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="55,62,63,72,62,54,63,60,60,65,56,57,55,57,61,67,64,88,64,64,68,81,62,73,63,61,63,59,67,65,57,66,59,77,59,62,58,62,60,66,61,67,71,56,64,64,54,55,61,59,85,67,64,56,62,62,58,57,55,68,61,52,55,61,70,71,55,62,53,55,58,76,56,59,61,74,61,59,56,49,67,63,62,55,62,65,52,55,60,57,57,73,58,60,68,76,47,47,49,74,84,76,73,53,94,64,72,85,71,60,62,86,95,64,43,100,82,84,53,69,56,60,35,54,37,64,55,61,48,37,32,37,41,36,41,64,59,51,48,54,41,44,50,48" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-04/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-01" data-task="add" open>
+      <summary><div class="case-meta"><span class="task add">Add</span></div><strong>Add a small animal croaks and chirps</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-01/source-panorama.webp" alt="A woman beside a small outdoor bubbling water feature and a hand drum" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-01/target-panorama.webp" alt="The same woman, drum and water feature with a small frog visible near the water" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="52,40,48,42,39,30,29,31,23,19,32,41,40,47,19,26,25,19,22,27,29,17,20,55,87,55,55,26,46,51,55,55,55,59,48,39,29,28,44,45,39,19,16,16,19,19,18,13,22,12,25,26,49,46,39,39,53,63,60,50,63,43,38,32,32,38,31,21,29,69,44,29,42,46,25,87,92,78,87,96,88,64,95,94,98,100,95,94,99,94,71,70,45,37,64,36,31,51,36,20,94,95,82,49,48,38,64,44,38,52,53,42,93,94,83,54,47,29,66,45,27,43,46,22,85,98,91,69,57,28,63,47,36,30,54,35,85,95,93,71,56,35,21,47" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="48,30,33,30,27,21,23,21,22,14,20,28,27,37,19,20,21,18,18,21,19,13,13,42,71,40,39,21,33,40,42,42,43,40,29,28,29,22,34,36,31,17,11,12,13,17,13,11,16,10,19,20,36,35,35,25,37,43,41,33,41,40,26,26,23,28,26,20,24,70,34,25,31,39,19,83,88,69,96,92,78,58,95,99,98,99,100,90,95,93,68,52,38,32,56,28,25,35,31,18,91,88,72,42,37,31,60,36,30,40,44,32,100,82,67,44,38,25,52,35,23,34,36,18,63,91,82,55,44,24,66,36,28,22,44,25,50,96,98,66,45,33,19,50" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="41,32,31,34,26,25,22,21,20,15,22,29,31,35,19,18,22,17,17,19,20,15,13,37,75,54,42,19,34,40,43,42,47,38,28,29,29,24,35,32,31,19,13,12,14,15,14,12,15,10,19,21,37,37,34,29,39,46,40,32,43,44,29,26,23,28,25,17,23,66,32,23,31,39,18,76,79,63,79,93,77,66,96,97,97,96,94,90,93,87,68,51,39,29,64,26,25,38,34,18,89,88,64,42,42,29,57,38,28,41,45,32,100,91,70,47,41,22,52,36,22,36,37,18,58,90,82,54,48,24,64,37,27,24,39,26,53,97,82,61,46,32,20,48" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="50,38,44,40,35,30,28,33,31,27,31,36,49,86,24,27,94,97,26,31,31,28,29,93,99,47,94,76,53,87,93,59,56,85,77,88,26,33,28,44,36,25,21,22,19,29,23,22,23,21,29,31,48,50,42,39,52,61,54,49,64,46,37,36,51,78,69,27,29,68,46,37,59,59,33,42,86,45,35,32,42,55,92,100,90,48,93,86,58,32,34,41,35,44,64,48,37,47,36,23,83,95,84,40,40,43,64,91,69,92,94,45,70,62,40,36,40,39,66,47,33,44,46,29,24,26,27,41,26,34,58,44,44,46,45,40,33,42,39,31,45,43,44,45" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="28,20,22,23,19,21,20,23,17,18,27,51,49,62,27,34,44,38,31,35,36,28,22,27,46,22,24,19,16,19,24,32,40,43,39,48,23,23,31,48,35,15,19,17,18,24,26,18,22,14,24,18,46,34,40,25,38,40,35,24,40,42,32,26,27,26,21,14,17,33,29,29,15,24,15,70,86,67,84,93,74,66,81,75,67,98,94,86,70,91,84,81,73,54,86,72,64,78,70,61,100,94,85,70,63,65,88,74,67,77,71,64,97,93,84,75,69,66,90,69,68,78,74,64,88,100,94,82,73,65,85,92,80,65,79,60,76,100,90,81,72,61,60,86" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="51,39,46,44,38,28,29,28,23,20,30,38,41,55,19,26,25,19,21,26,25,18,19,59,88,50,55,25,42,47,51,57,51,55,49,39,24,28,45,42,42,19,13,15,17,23,19,17,19,14,26,26,52,42,44,37,54,61,59,46,57,43,35,32,27,37,29,23,33,67,40,28,36,42,23,88,94,71,88,95,85,63,96,94,98,100,96,94,98,91,64,55,44,39,63,35,30,49,36,20,93,94,77,46,51,35,65,42,35,53,56,43,93,94,81,52,46,26,68,37,25,41,44,21,82,97,81,59,58,27,62,47,33,30,49,33,86,95,93,70,62,34,21,55" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-01/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-03" data-task="replace" open>
+      <summary><div class="case-meta"><span class="task replace">Replace</span></div><strong>Replace birds chirp in the background quietly with a vehicle accelerates</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-03/source-panorama.webp" alt="Two adult men beside a parked car on a quiet roadside, with small birds perched on a nearby fence" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-03/target-panorama.webp" alt="The same men and roadside, the car pulling away in the middle distance with no birds in view" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="26,21,24,26,24,28,30,27,64,60,37,23,26,27,31,63,70,60,60,52,74,82,59,73,57,95,96,95,88,77,31,60,40,38,27,28,29,29,37,34,30,28,41,40,24,30,47,55,68,70,45,27,29,34,43,57,45,37,43,47,40,30,29,33,47,43,39,30,29,31,36,32,35,34,31,34,38,49,48,40,40,50,41,37,38,36,35,39,59,67,67,65,61,67,57,66,89,81,77,87,87,64,61,85,71,70,94,80,73,68,72,68,71,71,74,73,80,71,70,73,71,76,69,79,66,65,73,65,74,71,53,53,63,58,58,64,61,66,63,60,59,59,100,75" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="25,22,22,26,23,26,27,25,50,54,34,27,27,27,31,45,53,55,50,54,55,67,38,61,56,72,77,68,71,61,24,63,37,34,32,34,34,34,45,49,41,39,39,38,27,27,37,42,58,51,38,33,37,34,38,50,49,38,48,45,38,46,44,42,50,50,49,51,49,48,49,54,57,56,53,49,57,57,52,58,60,66,65,59,65,57,49,62,63,70,75,66,70,73,75,80,85,78,84,91,74,71,69,85,83,78,88,89,79,73,82,72,92,85,87,88,81,90,96,87,75,86,80,85,85,85,75,84,79,79,67,71,73,73,67,75,75,76,84,75,78,81,100,81" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="39,37,37,38,36,38,35,32,45,54,43,35,38,42,41,46,50,56,56,52,65,70,50,68,52,80,88,63,68,61,38,59,46,46,43,42,41,39,59,59,47,50,49,49,49,43,54,58,69,62,50,56,55,54,58,66,63,58,57,63,51,45,44,44,56,55,53,53,37,49,59,57,56,56,57,61,55,65,61,63,64,67,61,61,62,64,53,63,64,73,68,64,65,72,63,71,86,74,83,91,71,69,70,78,84,79,92,84,87,70,82,78,85,77,84,84,89,83,86,80,79,80,72,92,79,85,83,91,85,83,67,82,70,80,75,73,82,80,81,79,81,85,100,93" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="22,35,38,31,28,23,26,19,18,17,15,17,23,54,48,31,25,21,20,21,20,18,18,17,21,19,20,21,25,36,37,37,51,32,22,30,35,34,33,34,30,26,52,41,42,38,27,23,23,35,31,24,25,28,27,25,28,31,55,52,49,51,47,38,36,29,40,45,40,41,45,37,40,42,29,31,29,32,31,29,51,59,39,24,32,39,42,40,31,25,46,50,53,48,43,48,36,23,25,25,20,40,19,22,35,26,46,44,87,94,94,96,94,75,64,87,71,54,69,95,78,79,70,75,60,24,33,68,90,52,90,92,61,53,89,69,90,90,90,99,98,99,99,100" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="7,7,7,7,11,14,20,26,42,36,13,10,11,15,15,24,25,31,43,44,52,42,31,65,27,50,73,60,63,47,21,23,19,20,19,19,19,19,23,21,18,18,22,25,16,16,20,22,24,27,26,18,20,20,22,23,21,19,18,19,19,19,17,16,18,21,34,39,53,47,45,47,42,42,44,47,55,67,54,47,53,53,52,52,54,57,65,66,70,78,82,85,79,76,74,73,79,84,85,89,87,86,84,93,89,89,90,92,90,90,90,92,89,92,94,93,91,93,92,93,94,93,93,93,92,91,93,91,91,88,76,83,85,90,89,93,92,96,92,98,97,96,100,98" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="32,27,30,37,32,36,34,36,66,71,37,38,37,37,38,86,76,66,68,60,91,98,62,75,60,100,93,85,92,93,36,65,41,39,36,34,37,37,41,43,40,37,46,51,45,49,56,70,78,82,45,42,43,46,44,64,61,49,52,50,44,42,35,41,46,48,41,35,36,35,41,39,41,40,35,42,48,58,56,46,46,54,48,44,44,43,43,47,64,67,68,71,69,73,64,69,89,86,76,84,81,69,71,87,78,85,89,91,80,76,80,74,77,81,83,81,85,81,84,83,78,88,89,87,83,81,81,77,79,73,73,66,64,72,71,80,70,75,75,69,68,67,91,81" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-03/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-06" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove the music played by cello and piano.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-06/source-panorama.webp" alt="A male speaker addressing listeners in a community hall with a cello and piano ensemble visible" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-06/target-panorama.webp" alt="The same composition and audience with only the speaker active and the instrumentalists absent" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="63,59,66,92,77,46,37,50,38,31,28,27,26,27,33,93,66,52,59,54,70,57,47,41,31,30,29,43,66,84,72,60,51,51,81,100,62,50,94,66,65,68,77,67,55,58,51,49,97,91,65,77,37,47,23,41,39,52,63,62,57,41,43,47,63,36,43,29,31,16,70,63,28,19,29,18,50,44,33,21,47,53,47,30,38,44,51,34,43,51,54,38,43,38,36,38,38,44,38,39,39,37,42,40,86,97,66,47,27,18,21,85,64,89,85,56,42,39,82,84,48,92,81,83,43,64,47,26,58,68,65,54,43,75,87,78,25,19,14,23,52,59,49,61" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="57,47,55,92,68,51,39,17,16,17,10,10,7,11,27,85,75,46,56,54,56,57,23,12,8,6,6,20,56,71,66,55,44,41,68,80,55,38,93,61,54,68,72,62,41,54,51,42,87,92,63,80,28,48,27,37,35,48,69,58,53,38,45,38,67,32,40,32,26,12,76,59,26,16,27,14,47,43,31,23,40,43,45,33,35,40,48,34,39,48,50,36,41,37,33,34,39,46,37,36,45,34,40,38,80,91,61,45,23,16,17,91,69,100,95,60,42,35,81,85,51,80,78,90,52,65,49,34,57,72,73,56,48,69,93,76,21,17,14,18,53,55,54,61" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="65,48,51,86,69,44,34,20,15,20,12,11,8,9,24,86,69,46,55,52,60,46,21,12,11,9,8,28,50,72,68,58,38,39,66,80,51,33,91,62,58,58,67,57,38,43,45,41,97,89,56,80,29,46,26,36,35,52,66,58,49,41,44,40,64,35,43,31,30,17,70,51,26,19,29,18,46,43,30,23,40,52,46,30,35,40,43,32,37,49,52,35,43,37,32,38,37,44,36,32,41,34,38,41,77,94,62,43,25,17,20,90,66,100,91,59,40,34,75,81,49,79,72,92,57,64,49,31,53,58,65,59,43,73,90,76,21,17,14,18,48,54,46,59" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="73,48,50,45,56,39,26,26,15,14,13,9,6,12,27,28,48,58,66,55,57,60,41,23,10,9,6,39,60,99,95,74,47,26,72,80,25,26,83,69,69,69,100,77,38,45,55,54,68,85,86,83,39,55,19,20,19,38,53,48,58,34,47,42,60,35,39,24,33,15,76,82,29,12,17,13,53,40,24,17,46,59,47,36,29,38,36,37,38,35,22,28,29,19,15,17,23,26,22,18,29,30,34,22,88,100,73,56,15,16,19,76,56,95,86,60,43,41,71,93,49,89,74,92,47,58,49,28,56,67,66,64,36,69,75,72,18,14,13,21,60,77,59,43" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="60,56,62,83,86,76,62,46,23,19,16,12,10,11,16,67,60,40,45,43,66,71,65,55,39,27,31,64,78,87,92,96,94,84,92,100,80,83,90,80,88,66,81,81,60,63,82,53,65,84,59,82,64,68,49,72,65,56,61,56,42,28,45,41,64,31,70,38,39,13,69,48,28,25,32,32,49,37,38,43,54,69,68,67,88,79,98,98,96,91,99,87,95,94,94,94,93,98,86,86,93,85,83,71,72,72,60,61,44,42,41,87,63,89,84,60,55,52,62,61,57,73,55,77,53,74,49,33,51,50,70,47,42,48,56,59,27,42,34,29,60,73,66,64" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="64,54,67,91,75,47,37,28,27,27,25,27,24,24,36,93,67,53,61,54,77,50,47,39,31,31,30,38,64,75,64,58,50,54,72,93,55,41,90,66,66,66,69,67,49,60,55,48,100,82,67,79,36,47,26,39,38,55,67,60,59,43,43,44,69,35,44,33,32,18,70,60,28,21,30,19,49,42,36,23,46,56,53,31,34,44,48,36,45,50,51,38,45,36,36,38,36,41,38,34,38,40,42,41,79,95,64,44,25,19,21,82,60,88,83,54,43,32,79,82,47,91,76,85,42,66,54,27,56,66,68,54,41,75,84,79,24,20,16,20,53,59,51,60" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-06/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-07" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove the chirping birds.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-07/source-revised.webp" alt="A man and a child call out to a dog under a tree with birds on a branch" width="1280" height="358" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-07/target-revised.webp" alt="The same man, child and dog with the birds removed from the branch" width="1280" height="359" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,42,35,20,14,18,84,78,19,17,31,73,27,18,15,15,57,62,17,13,13,13,13,13,14,18,30,17,21,18,96,100,85,70,82,78,76,72,76,78,82,84,91,95,94,94,98,73,42,27,31,62,81,35,27,24,24,21,22,18,21,26,38,41,33,35,35,33,42,33,26,23,28,45,94,79,60,50,72,45,18,29,59,52,96,94,94,87,87,85,87,92,92,89,82,84,95,88,53,23,13,29,39,36,24,37,33,28,28,22,22,20,22,19,26,26,29,28,29,34,41,39,45,21,20,49,41,46,23,39,25,98,91,89,92,94,95,92,96,91,96,96,93,89" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="37,32,26,10,8,8,49,67,18,10,15,69,24,12,11,11,49,57,16,12,13,11,12,11,12,13,22,13,18,17,83,89,66,54,62,63,60,55,64,59,67,71,72,77,77,64,85,59,34,25,27,51,58,33,22,21,19,21,18,16,16,18,36,34,26,30,32,31,31,27,24,19,20,33,87,68,51,35,60,43,15,23,52,43,100,79,85,73,70,64,67,77,75,72,66,68,83,84,46,23,12,21,30,29,22,32,29,24,24,20,17,17,18,19,23,22,22,24,23,26,31,34,35,23,14,38,36,35,19,32,24,85,68,75,72,68,69,61,77,71,71,76,67,71" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="36,31,24,10,8,8,54,67,15,10,13,68,23,11,12,11,49,54,14,12,11,10,11,10,13,12,21,12,19,16,82,100,63,53,56,54,55,52,61,58,66,65,70,73,74,69,79,62,37,23,26,35,46,31,20,21,18,18,17,15,16,19,31,32,26,28,30,28,28,25,21,19,18,31,92,65,50,34,57,41,14,23,48,42,86,74,82,71,69,63,63,74,72,69,60,65,88,75,43,20,11,18,30,29,18,28,25,22,22,20,16,17,19,18,22,21,20,22,21,25,29,28,34,20,14,21,29,33,20,35,23,83,63,71,69,64,69,59,72,67,67,73,68,66" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,39,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,20,14,92,100,85,64,79,75,74,74,77,77,78,83,91,93,93,94,83,47,33,28,29,61,78,35,22,19,18,15,11,17,14,22,34,39,30,36,39,29,37,31,24,23,28,40,89,73,55,45,70,44,10,14,29,34,97,94,91,85,85,83,88,91,89,86,77,83,77,78,49,20,12,25,41,30,19,31,30,13,11,7,6,9,8,7,6,5,5,8,7,6,30,37,39,18,10,16,16,14,15,19,14,96,89,91,90,93,93,90,94,89,91,90,88,87" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="37,34,18,10,9,8,8,10,8,8,7,6,7,8,8,8,7,8,7,7,8,6,5,5,6,5,5,5,5,5,15,14,22,25,33,32,34,30,29,36,39,43,50,53,56,56,79,66,42,14,14,95,83,39,42,52,51,40,30,33,36,37,37,28,23,16,19,23,26,22,21,20,20,27,29,26,21,21,18,16,8,13,18,19,93,92,54,58,46,58,56,52,46,46,48,72,100,92,51,27,17,29,34,28,29,24,29,23,17,17,14,23,28,26,28,26,18,17,15,15,16,19,19,10,6,65,76,52,21,12,10,80,69,82,34,40,34,28,30,30,31,29,32,54" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,42,36,24,11,14,80,78,19,11,30,77,22,13,14,12,58,63,16,14,12,13,11,12,15,19,33,18,20,15,94,98,90,68,78,73,72,72,74,78,81,83,91,95,95,94,92,73,38,28,33,59,71,37,28,26,24,22,22,20,20,24,39,42,33,35,43,38,38,30,27,24,24,43,90,86,60,50,74,47,16,28,54,55,100,95,93,90,84,82,86,92,90,89,83,86,87,77,47,23,13,29,42,39,25,36,32,30,29,23,22,20,22,20,26,26,28,28,32,34,39,38,45,22,16,45,42,42,23,40,25,100,85,86,89,92,88,89,93,88,94,92,93,92" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-07/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-08" data-task="add" open>
+      <summary><div class="case-meta"><span class="task add">Add</span></div><strong>Add the sound of a car accelerating in the distance.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-08/source-panorama.webp" alt="A woman speaking while seated by a sewing machine in a room with a street-facing open window" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-08/target-panorama.webp" alt="The same woman and sewing machine with a car passing in the background" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="61,56,59,59,73,74,65,67,55,63,66,83,74,79,56,75,77,100,63,85,90,98,91,72,90,84,89,92,90,89,45,94,95,96,91,91,93,54,56,58,52,66,46,60,42,54,75,65,63,71,62,62,75,65,56,70,77,75,62,78,79,74,85,78,88,86,62,92,86,85,86,93,69,96,88,90,83,90,93,83,95,85,87,96,96,87,91,83,57,43,46,38,93,47,78,42,22,23,91,62,88,93,51,93,86,89,67,64,52,35,41,39,46,75,49,82,77,77,42,50,94,70,30,24,28,29,25,27,43,35,33,30,30,32,22,25,24,37,50,25,28,27,85,87" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="47,43,47,51,52,56,47,46,50,49,47,72,74,55,45,47,41,83,52,49,68,70,78,78,80,85,76,71,62,77,62,100,97,84,74,96,94,75,65,60,57,64,53,51,44,45,56,59,48,49,57,46,60,54,50,55,57,56,65,57,61,56,78,58,75,62,63,69,77,76,66,76,61,71,66,77,59,64,74,68,73,67,65,62,67,67,70,63,55,35,35,29,83,43,76,40,23,23,59,68,59,90,49,82,44,86,44,56,46,31,27,34,37,62,42,84,35,67,35,34,63,35,26,22,24,25,23,21,29,26,28,21,22,24,19,19,21,22,44,20,25,24,74,79" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,38,48,52,51,57,51,47,39,45,52,65,54,58,50,56,49,74,45,50,64,72,66,81,77,78,67,69,59,73,69,94,90,94,88,94,100,70,69,64,54,54,50,48,46,49,49,54,59,48,59,49,57,69,57,52,65,55,67,62,72,61,78,73,83,70,70,71,74,86,57,64,57,67,64,65,69,63,67,64,73,70,60,58,68,70,63,67,47,31,34,29,68,34,69,38,26,26,67,66,58,78,41,78,47,80,42,44,43,38,36,39,43,61,39,69,36,66,35,32,55,41,36,29,41,37,40,37,40,38,32,43,48,39,36,21,19,20,38,18,23,20,68,73" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="58,47,96,97,96,98,98,96,95,95,97,97,98,96,94,91,94,94,93,91,94,96,94,91,88,94,95,94,95,95,94,96,96,95,97,93,95,94,95,94,95,93,93,92,90,91,95,98,98,93,92,94,95,95,94,94,94,95,96,95,95,92,93,94,93,92,88,89,91,92,87,92,92,94,94,92,92,91,94,93,94,94,97,99,98,97,100,98,95,93,93,93,93,92,91,93,91,91,90,84,89,90,92,92,87,89,86,84,89,90,90,92,92,92,92,96,91,91,85,87,89,84,87,93,93,92,96,93,95,95,97,95,86,27,19,23,21,30,41,22,26,26,76,80" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="77,72,76,71,27,81,85,75,18,85,82,71,47,66,57,69,79,36,23,73,91,91,91,46,38,84,93,88,77,58,33,74,95,100,99,93,95,48,36,40,29,32,31,36,31,39,37,40,36,41,45,41,45,47,41,49,46,52,47,55,52,60,62,61,62,69,69,74,70,72,64,67,74,67,72,70,73,74,80,78,81,78,83,74,75,79,84,80,81,73,70,70,66,62,67,48,27,27,54,44,77,75,60,83,87,75,28,23,21,22,20,20,57,93,82,91,77,93,55,56,74,41,29,54,42,30,22,25,25,31,29,29,32,33,34,40,42,45,44,53,53,63,77,78" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="68,57,57,60,73,75,64,57,52,70,68,75,74,79,56,62,65,100,67,71,88,97,92,69,83,89,90,95,87,88,47,96,99,96,89,95,95,52,60,58,55,61,50,62,37,51,75,58,67,75,77,58,73,70,51,67,73,81,65,75,86,61,81,68,78,75,59,89,74,81,71,94,65,92,84,83,86,82,89,83,90,84,82,79,80,80,84,92,55,44,40,36,93,54,87,49,37,35,87,60,80,92,54,95,91,87,59,67,57,45,45,48,51,70,54,86,88,81,50,44,75,58,44,37,41,44,46,50,56,51,60,49,42,40,45,41,37,44,46,29,31,28,88,87" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-08/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-09" data-task="replace" open>
+      <summary><div class="case-meta"><span class="task replace">Replace</span></div><strong>Replace the faint engine sound with the sound of a toilet flushing.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-09/source-panorama.webp" alt="Water splashing beside the stern of a small motorboat with the engine visible" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-09/target-panorama.webp" alt="A close documentary view of water circling in a clean white toilet bowl" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="47,59,70,51,64,69,54,80,51,55,44,39,46,47,50,46,46,44,46,59,48,64,56,41,39,41,44,43,45,51,45,57,45,41,37,44,60,66,60,51,44,63,45,55,58,90,38,100,41,47,67,87,59,50,88,89,59,35,86,35,36,51,30,40,99,93,33,37,77,40,41,44,86,38,39,37,39,52,45,59,42,65,44,41,51,45,50,41,36,41,38,43,38,45,43,54,48,44,48,43,48,41,42,34,65,40,90,39,55,47,82,54,37,36,44,67,65,51,40,78,34,40,33,48,52,56,39,47,55,40,37,49,52,68,68,50,68,37,41,79,49,44,81,62" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="58,49,62,60,48,56,60,77,42,58,49,37,38,41,50,50,61,51,61,60,53,51,46,43,49,43,43,45,45,42,46,50,44,50,56,46,59,67,52,54,59,73,51,52,42,50,52,92,53,42,57,48,46,46,54,98,60,50,78,54,40,45,42,37,86,74,39,44,100,38,33,39,72,70,47,42,47,52,46,46,61,48,50,45,42,48,51,49,42,50,41,52,40,44,35,40,42,46,41,34,44,49,36,30,61,40,75,31,64,39,56,47,49,43,51,63,72,39,37,30,41,57,36,40,51,63,39,46,48,37,39,35,46,54,46,35,38,35,35,66,49,41,76,60" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="36,31,47,46,33,36,39,44,34,34,30,25,23,27,34,30,27,25,32,44,31,38,36,22,20,23,21,23,22,26,27,25,19,28,31,31,34,49,32,30,27,40,30,28,30,47,26,56,37,24,46,37,31,28,51,67,38,28,52,28,25,28,22,27,74,63,17,18,68,21,19,19,57,100,51,43,47,50,44,45,43,40,47,36,31,32,38,61,33,34,28,47,32,24,22,24,23,32,24,23,25,34,31,16,46,31,55,19,38,24,48,29,31,22,25,49,48,28,21,21,23,27,22,20,28,44,22,28,32,22,20,22,32,44,41,21,31,20,23,46,25,22,58,39" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="39,28,37,81,38,28,25,27,19,20,28,19,30,25,26,34,33,88,33,44,55,41,62,23,27,32,51,46,23,24,23,19,19,26,20,25,35,43,55,23,35,33,20,17,21,20,30,32,50,35,72,79,86,54,37,50,71,61,44,49,44,28,42,27,51,45,27,27,30,35,30,27,35,32,31,32,29,29,34,34,28,33,25,19,16,19,20,22,17,21,35,25,25,26,39,57,26,54,29,41,45,52,27,19,23,17,23,80,39,100,97,36,75,75,100,46,25,25,20,45,17,24,29,96,41,20,21,72,82,43,71,35,42,51,26,29,63,63,32,87,56,26,40,49" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="40,72,99,56,81,58,56,72,57,62,65,60,61,58,69,67,69,59,68,85,77,76,70,71,67,68,72,76,64,96,58,90,63,64,56,65,64,96,66,68,56,100,60,62,58,73,65,94,57,57,59,91,85,12,8,14,13,16,20,10,9,9,11,54,88,42,26,28,79,56,64,75,99,74,65,39,60,81,99,69,79,69,68,56,60,63,67,71,72,59,57,74,59,74,72,59,60,55,63,79,53,55,53,51,54,49,97,76,87,62,82,72,64,59,69,79,74,76,77,62,56,76,52,87,65,65,69,67,65,58,67,68,82,90,75,59,62,54,73,59,80,45,62,47" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="65,83,77,74,77,79,56,82,58,68,52,49,45,69,57,54,51,50,52,72,64,68,64,53,61,59,60,54,62,68,56,60,60,52,53,59,73,76,73,75,54,79,55,65,63,95,49,98,50,55,72,89,70,60,90,96,68,40,88,40,40,53,33,42,100,93,36,39,82,45,47,47,96,44,44,40,42,55,47,62,43,68,47,47,60,52,54,41,45,42,40,49,42,59,53,63,55,55,56,52,53,51,47,52,71,54,88,48,61,56,84,64,48,48,55,72,70,51,54,80,41,44,40,46,51,63,44,50,58,43,41,54,56,72,74,50,72,39,47,85,51,45,85,68" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-09/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-10" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove the man’s speech and keep the door closing sound.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-10/source-panorama.webp" alt="An adult man speaking by an open interior door near a room with saxophone and bass musicians visible" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-10/target-panorama.webp" alt="The same doorway with the door being closed, the musicians behind it and the man absent" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="57,64,68,57,57,60,74,79,58,57,56,47,70,68,79,68,90,83,54,40,54,55,68,67,50,54,58,81,59,57,64,52,75,70,56,55,59,82,70,62,58,100,80,73,69,38,54,55,85,63,53,51,47,69,56,53,47,45,41,31,26,52,49,63,70,46,34,51,85,62,55,49,60,45,67,55,44,38,37,42,29,31,28,30,51,50,41,34,36,32,28,29,29,24,52,55,46,49,67,64,76,61,52,35,29,56,43,34,54,55,45,42,61,32,26,53,58,37,50,55,35,36,51,44,28,48,47,31,28,49,37,28,39,39,29,36,49,33,35,40,37,30,30,33" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="62,61,65,51,66,62,79,84,66,62,59,51,84,67,69,61,53,62,44,31,58,57,69,75,59,61,66,95,71,56,67,52,81,76,66,62,61,75,87,72,56,57,56,78,75,43,61,62,100,66,57,55,52,72,68,66,55,51,50,36,31,58,43,69,84,57,38,62,93,78,58,56,63,46,54,48,38,40,48,42,32,38,35,31,60,56,39,42,41,42,32,34,35,31,59,65,54,45,57,52,36,39,37,29,34,62,51,29,50,51,38,33,55,41,30,61,63,32,50,65,40,39,67,59,34,57,59,38,33,51,53,31,43,48,34,42,52,45,34,45,43,30,34,39" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="52,68,64,55,59,63,74,85,68,58,60,50,77,58,49,44,51,62,47,31,56,54,66,72,54,59,67,100,68,54,64,48,78,71,64,58,52,73,94,72,48,44,55,71,75,38,55,60,94,65,56,49,48,74,68,61,45,49,48,29,30,50,41,57,81,49,27,57,88,74,52,49,54,43,63,67,53,36,47,42,31,36,33,30,55,52,39,43,41,38,31,34,34,29,58,60,53,52,56,57,36,48,40,33,31,56,50,27,51,52,45,35,53,42,29,60,62,30,55,62,42,45,61,53,31,57,61,37,33,51,53,32,47,47,34,37,49,44,33,44,44,28,35,38" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="25,34,42,30,26,34,37,42,42,41,40,47,50,55,48,49,62,53,33,22,25,31,36,42,28,50,47,94,62,44,44,57,61,48,47,39,39,40,32,36,42,43,36,33,31,21,33,46,85,61,44,37,42,33,25,41,41,31,30,26,17,50,48,35,33,24,33,41,100,82,59,58,47,47,46,33,28,31,30,28,23,26,26,27,29,29,27,24,25,20,27,20,23,17,13,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="55,79,68,71,61,39,92,92,52,37,38,17,87,55,67,84,87,86,81,49,33,38,75,72,66,60,38,87,68,43,35,31,78,73,29,28,24,84,68,38,16,87,78,100,68,6,26,13,98,88,40,33,30,89,43,29,29,21,86,85,69,28,79,87,99,65,10,20,83,90,74,50,39,26,96,65,73,44,46,60,29,30,6,51,38,41,52,50,45,47,55,35,41,35,42,42,36,36,47,46,59,54,80,44,24,81,75,27,56,85,43,22,67,58,65,91,78,19,56,47,58,41,77,64,6,74,33,46,16,71,21,5,71,29,48,17,80,21,5,75,48,64,23,61" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="68,76,83,71,63,67,83,91,73,69,68,53,86,81,79,78,87,96,61,44,66,66,79,83,57,65,75,92,71,66,71,60,86,79,67,65,65,89,92,71,66,100,95,89,81,43,63,69,100,78,64,60,57,85,72,63,55,54,49,36,35,60,58,76,81,62,41,62,100,74,69,60,68,57,78,69,56,45,46,40,33,35,35,37,58,67,50,41,44,35,35,38,36,32,65,66,54,50,77,70,83,69,56,33,33,73,51,32,64,61,34,51,57,37,33,64,62,33,56,63,40,36,63,51,32,58,55,42,32,60,45,33,47,46,37,45,55,41,40,47,48,35,36,41" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-10/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-11" data-task="replace" open>
+      <summary><div class="case-meta"><span class="task replace">Replace</span></div><strong>Replace the man’s speech with fast piano music.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-11/source-panorama.webp" alt="An adult man speaking amid other people beside a fountain" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-11/target-panorama.webp" alt="The same social space with a piano player beside the fountain" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="94,75,62,78,100,84,64,69,91,80,76,75,60,68,64,64,58,91,80,57,55,49,64,78,71,64,69,66,48,56,54,56,48,66,66,63,62,51,66,55,56,78,46,60,60,57,74,55,54,53,62,67,54,46,62,55,51,53,53,51,49,48,63,65,72,66,69,60,60,54,74,56,41,51,64,61,66,53,66,63,49,72,60,70,62,67,52,54,72,71,61,52,54,54,58,53,69,67,53,66,72,58,54,65,51,57,55,77,50,63,66,83,62,58,51,41,47,59,62,49,55,65,43,64,71,48,42,51,82,70,51,51,55,52,46,50,66,73,44,46,49,53,63,63" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="47,54,49,47,56,50,52,45,61,54,56,56,46,52,46,44,49,44,42,37,44,45,42,56,53,47,48,45,36,72,56,40,39,43,41,41,38,84,54,42,36,56,41,80,81,49,43,42,40,39,39,40,40,32,42,36,38,41,37,74,52,43,42,100,90,52,40,60,44,41,46,46,33,33,49,51,46,42,53,36,32,33,55,49,43,52,36,46,45,55,42,43,36,42,44,41,45,48,39,44,42,42,39,44,50,60,38,48,40,39,51,56,49,47,35,31,34,47,43,36,36,50,33,50,46,38,38,40,51,50,39,34,40,45,72,38,35,68,50,35,36,38,44,39" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="61,57,66,62,71,67,62,58,76,76,68,71,62,70,65,54,60,61,60,56,58,52,58,73,79,64,76,71,59,84,74,52,53,59,59,61,56,89,69,51,49,72,55,60,73,69,70,53,56,65,54,61,57,50,69,56,54,69,52,100,64,56,60,82,75,70,55,58,59,52,60,57,38,40,60,62,62,56,72,54,44,54,54,54,56,68,52,57,57,68,60,58,53,60,60,53,61,63,61,60,54,55,58,60,56,56,53,44,61,55,65,69,66,68,49,47,49,59,55,56,49,67,50,54,56,54,52,58,82,66,59,49,49,51,55,51,53,52,46,60,52,51,59,55" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="63,17,10,10,97,39,26,82,18,11,13,72,20,19,38,72,14,16,21,25,40,38,13,9,17,18,10,83,79,22,11,17,37,21,74,24,20,27,30,28,22,47,62,71,26,17,12,12,11,15,12,6,5,6,8,17,45,71,14,15,18,16,47,46,19,21,17,16,16,15,14,25,21,16,19,21,20,17,21,25,29,28,18,26,34,44,35,22,32,33,49,21,15,38,33,38,29,29,27,11,6,17,32,32,30,29,22,59,17,21,31,22,13,21,25,17,60,80,20,19,10,8,20,25,32,25,31,37,25,14,12,16,25,16,12,28,10,22,25,18,19,59,100,93" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="96,72,48,58,84,84,36,39,100,83,43,51,57,60,77,39,75,90,90,47,52,40,69,83,36,89,78,76,37,65,53,48,41,55,51,84,70,42,45,40,42,43,42,61,57,44,68,54,47,50,44,52,50,45,75,56,41,45,43,51,38,38,46,50,45,46,40,46,45,45,60,60,42,48,41,44,45,42,41,38,36,44,37,48,47,56,46,47,72,77,65,62,35,35,52,59,54,61,72,61,57,40,41,35,40,34,36,65,37,54,73,71,71,68,46,37,38,54,59,41,55,62,44,59,69,48,40,62,72,66,40,39,45,46,45,43,61,59,52,34,49,38,44,68" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="98,93,98,92,92,92,91,89,85,79,81,75,71,73,82,97,92,100,100,95,94,82,81,75,75,71,76,69,75,76,70,70,74,85,85,79,80,96,94,85,73,76,86,73,77,74,80,81,72,64,63,67,76,77,72,65,76,72,77,66,57,54,67,68,70,71,62,56,63,51,90,76,75,78,77,75,70,63,62,62,56,55,60,60,68,72,59,56,65,62,65,54,45,58,57,56,79,65,53,61,48,47,50,58,82,94,84,84,79,79,73,71,56,59,49,50,48,60,55,56,59,74,53,72,66,49,40,51,82,82,66,55,59,58,46,47,89,83,77,80,76,62,63,62" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-11/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-12" data-task="add" open>
+      <summary><div class="case-meta"><span class="task add">Add</span></div><strong>Add the sound of a door opening and closing.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-12/source-panorama.webp" alt="Several adults conversing near vehicles in a driveway" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-12/target-panorama.webp" alt="The same people and vehicles, with a house door opening in the foreground" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="83,79,68,77,73,75,84,81,77,82,78,76,81,74,91,78,72,66,79,76,82,75,72,82,66,73,72,67,78,80,88,92,64,69,75,85,73,70,77,59,61,68,72,82,68,82,73,76,94,69,85,74,81,59,70,79,85,93,82,58,85,68,51,81,91,77,97,63,58,66,69,95,82,70,70,64,71,71,75,63,84,64,73,60,70,72,74,74,95,62,52,56,68,68,62,71,84,100,86,78,81,83,73,54,67,81,65,72,72,65,75,69,79,65,66,61,58,77,73,75,79,71,84,84,95,90,55,86,92,79,89,83,97,80,77,81,88,81,86,92,79,74,69,75" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="79,70,65,71,77,81,75,72,79,74,85,74,82,70,91,78,74,68,62,89,80,62,72,82,63,77,73,65,64,69,80,77,65,62,70,80,68,73,76,61,59,62,74,64,65,74,82,72,80,68,78,74,82,57,65,74,87,73,89,55,80,57,59,68,84,73,84,66,55,71,63,87,70,68,67,62,67,72,75,61,76,66,71,62,72,66,67,73,100,64,53,58,66,74,73,64,78,91,84,74,79,78,70,58,63,82,68,66,66,60,76,68,84,65,66,57,61,70,64,78,75,75,83,92,86,91,64,92,89,71,82,79,98,73,78,76,73,86,85,90,75,71,71,77" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="78,71,57,66,76,77,67,72,72,78,80,73,76,70,95,75,93,92,69,85,77,59,71,80,60,74,88,79,62,70,86,79,60,62,67,80,65,70,71,61,52,62,70,63,59,74,75,71,72,68,77,76,78,56,63,71,85,69,91,54,78,54,56,66,83,68,92,69,54,68,68,80,72,68,63,59,67,70,70,59,78,66,65,59,68,68,65,72,100,63,55,62,62,68,69,62,74,94,72,73,73,74,68,51,64,77,55,63,68,59,64,65,83,64,67,52,58,70,64,71,74,75,80,86,80,88,63,86,93,67,80,76,95,72,73,74,73,83,78,82,67,72,68,75" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="77,72,63,87,66,63,65,76,74,69,77,96,94,96,98,85,87,91,71,77,73,68,61,82,54,80,88,79,78,89,88,88,96,97,96,94,89,91,92,92,91,86,75,88,76,88,96,88,79,65,74,76,80,95,78,77,93,92,91,97,96,89,67,89,85,91,91,90,86,64,88,86,65,69,94,92,98,94,83,58,78,71,63,61,73,87,91,93,94,59,57,55,81,82,63,89,79,91,88,83,91,85,75,76,94,95,92,92,94,100,98,93,88,89,97,83,79,68,87,89,88,70,89,80,90,91,85,86,91,87,92,88,90,91,89,93,84,86,90,92,95,91,63,65" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="67,60,56,61,64,74,81,73,79,73,67,64,70,76,82,87,83,81,64,65,63,63,68,64,50,55,76,76,73,81,91,85,68,76,64,90,67,81,82,79,89,87,78,81,81,92,92,74,86,83,89,84,87,80,95,86,95,90,94,75,92,89,93,99,94,94,98,80,79,89,88,91,77,80,75,82,86,82,90,78,100,81,88,70,87,73,84,83,88,66,74,77,84,87,85,84,75,69,67,77,84,72,78,69,71,60,69,76,70,60,69,71,80,72,58,56,56,63,84,63,66,71,84,85,57,85,59,98,90,69,55,54,77,78,61,59,81,78,76,97,79,85,80,70" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="71,64,56,62,59,62,63,65,62,66,68,63,67,55,76,68,60,54,71,78,82,65,60,68,54,56,54,52,61,67,70,69,51,58,60,69,55,60,66,49,47,51,54,58,47,63,56,62,74,56,59,64,64,46,52,62,67,73,65,46,62,43,97,96,98,100,98,88,73,71,61,72,72,68,62,53,59,56,59,46,64,53,56,48,56,58,59,61,79,49,44,46,48,58,46,48,70,85,73,60,63,70,56,44,51,60,53,58,53,55,62,53,61,49,50,52,47,56,60,56,66,53,67,68,74,69,44,65,72,59,70,61,71,60,60,63,63,66,60,68,53,60,50,55" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-12/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-13" data-task="add" open>
+      <summary><div class="case-meta"><span class="task add">Add</span></div><strong>Add an instrumental guitar melody.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-13/source-revised.webp" alt="A man speaking with a male vocalist singing into a microphone in the background" width="1280" height="358" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-13/target-revised.webp" alt="The same speaker and male vocalist with an acoustic guitarist added" width="1280" height="359" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="29,38,39,35,59,83,56,53,41,61,75,70,77,67,59,68,66,71,94,92,65,72,62,55,63,72,58,32,38,38,31,26,31,30,58,66,100,99,52,50,42,33,31,34,33,29,27,26,25,25,30,35,31,29,25,23,25,26,37,37,37,27,25,25,27,39,37,37,40,30,30,32,38,30,43,35,31,34,41,34,34,37,39,40,39,34,34,33,30,28,38,39,35,28,38,33,38,34,39,37,38,33,33,26,30,26,36,36,32,26,28,27,65,71,50,88,72,76,85,75,57,55,65,29,51,89,83,53,49,50,46,46,65,54,49,52,70,63,49,60,61,52,54,69" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="36,63,49,41,43,64,42,48,33,55,57,55,53,52,44,42,54,54,59,58,55,55,63,53,48,58,50,31,32,46,32,29,46,41,42,54,85,76,51,42,36,35,26,42,58,42,33,31,29,27,30,39,39,34,29,30,30,28,39,31,32,28,28,29,45,34,37,36,61,46,38,36,37,33,36,33,28,73,56,52,41,37,35,43,39,36,39,49,44,31,35,33,36,29,71,60,40,43,42,36,38,38,34,30,33,34,36,35,31,44,38,28,53,66,49,66,54,52,69,54,43,65,62,33,39,60,100,46,36,40,31,35,47,44,39,47,53,55,46,50,48,43,41,55" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="49,71,62,55,52,90,64,67,53,68,88,83,75,67,67,53,72,71,75,82,72,64,77,70,62,68,56,38,39,45,41,47,71,69,59,67,77,89,64,53,51,46,45,40,74,55,46,47,50,50,46,54,55,48,47,44,58,49,52,43,47,42,41,42,48,54,52,74,78,66,63,49,55,51,59,53,51,77,64,58,52,52,50,64,64,51,51,87,58,40,48,47,52,39,96,74,58,57,57,53,64,49,43,40,53,54,56,59,45,61,61,50,70,98,68,81,71,67,73,59,54,76,86,53,48,92,100,65,51,54,49,56,64,76,59,62,78,67,75,66,74,72,65,90" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="13,12,13,14,30,46,33,33,24,36,31,25,36,51,47,48,46,46,60,62,38,49,38,40,49,47,39,18,7,7,9,11,20,29,40,44,79,70,48,32,25,17,15,16,18,17,13,12,10,6,12,16,15,13,11,10,10,10,25,33,35,26,31,28,26,31,31,34,28,31,31,35,31,34,39,41,36,33,42,50,52,52,41,33,40,47,51,42,49,31,33,37,41,36,40,39,44,40,42,41,37,41,43,45,45,43,53,59,53,73,61,64,74,67,65,73,62,67,84,72,68,65,65,55,59,78,100,96,54,57,58,53,58,44,39,95,80,68,53,61,49,52,33,49" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="53,86,96,91,64,96,50,73,77,55,67,62,65,57,77,69,73,62,75,70,29,65,68,54,50,94,51,33,60,78,72,45,65,71,57,64,100,88,64,39,45,32,53,25,43,29,29,42,51,16,49,57,60,45,31,24,27,7,66,50,69,58,36,30,22,55,65,72,88,74,65,38,69,31,92,70,77,47,91,89,72,59,60,54,69,76,81,68,45,12,73,58,64,44,77,88,91,84,54,44,37,62,35,17,15,11,67,43,42,33,23,22,18,56,66,87,72,75,84,61,34,22,55,53,60,47,75,30,29,32,56,48,53,35,59,37,51,33,43,71,46,49,59,75" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="57,52,51,50,54,87,82,86,65,67,67,73,73,71,72,73,78,75,89,96,71,78,62,52,62,77,59,59,45,39,34,76,69,59,60,68,100,85,57,51,38,34,31,35,33,30,28,27,29,26,31,35,31,32,26,25,26,24,37,36,34,26,27,30,28,34,46,43,42,53,50,45,42,40,45,46,36,31,40,35,34,39,38,38,36,40,54,54,54,50,60,56,48,44,49,41,42,41,41,39,40,33,33,30,46,48,46,45,41,37,38,39,65,74,54,89,80,95,98,73,53,59,68,40,56,77,82,66,66,59,58,61,67,60,53,56,68,63,49,57,58,53,52,66" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-13/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-14" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove the sound of ducks quacking.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-14/source-panorama.webp" alt="A dog barking near ducks by a pond" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-14/target-panorama.webp" alt="The same dog beside the same pond without ducks in view" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="69,52,35,15,65,29,16,82,84,29,20,15,11,7,7,9,58,47,26,57,42,14,9,9,6,7,61,68,55,55,53,31,35,35,60,56,59,50,39,32,39,60,53,44,34,61,52,45,60,58,50,47,66,55,49,40,70,55,55,39,63,50,42,32,59,54,80,91,71,57,47,46,24,56,56,35,28,96,100,61,37,56,55,54,56,52,31,37,56,61,98,97,62,44,40,63,55,54,51,48,32,67,58,48,56,67,71,55,43,28,56,59,34,62,46,37,53,54,50,56,51,68,55,47,64,62,80,68,52,65,56,46,41,65,55,81,92,68,58,43,33,62,61,44" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="24,18,10,10,7,8,7,99,84,18,9,9,7,3,2,2,2,2,4,3,5,7,6,7,5,7,4,3,1,2,4,3,3,3,3,2,2,3,2,14,18,14,13,12,8,7,4,4,5,12,12,29,22,11,11,10,13,25,24,19,20,10,7,7,12,10,87,100,53,23,11,6,6,4,4,4,3,83,99,43,8,6,4,2,2,1,1,4,9,6,96,98,27,15,7,5,5,4,2,3,2,3,3,2,44,58,26,14,10,10,7,5,3,2,2,4,2,2,2,1,1,1,1,1,2,6,49,42,28,14,9,6,13,13,6,58,92,77,25,11,7,4,4,3" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="21,19,9,10,8,7,6,95,88,18,9,7,6,3,2,1,1,2,6,4,7,8,7,7,6,7,5,3,1,2,3,3,3,3,3,2,3,3,2,13,20,16,13,10,8,7,4,4,5,10,12,23,23,11,11,9,13,22,25,20,19,10,6,5,6,7,77,95,42,18,10,6,4,3,3,3,2,100,99,49,8,50,30,6,3,2,1,5,48,45,93,94,23,16,9,8,5,4,2,3,12,15,6,3,44,54,25,12,11,12,8,5,3,2,2,4,2,2,1,1,1,1,1,1,2,5,48,43,18,13,8,6,9,9,5,53,93,71,14,8,4,3,4,3" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="22,13,10,22,12,12,11,71,29,14,23,22,17,8,8,12,4,3,3,3,3,2,3,0,0,0,1,22,44,46,41,37,40,32,39,37,23,30,26,22,37,37,25,21,30,22,25,18,14,14,12,30,22,16,25,37,42,39,43,30,24,11,18,17,27,25,74,88,48,28,20,18,14,25,19,20,14,63,82,32,17,22,20,23,12,9,13,16,27,27,68,70,19,10,28,29,32,34,19,16,26,31,26,24,48,57,30,15,15,13,18,11,10,6,3,2,2,2,29,32,10,34,16,9,28,23,53,57,27,26,18,17,20,24,14,71,100,53,28,15,13,31,16,19" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="59,47,52,45,38,41,44,96,95,71,22,13,8,7,5,5,89,98,89,37,18,13,9,6,6,4,12,14,54,86,86,74,76,76,80,69,72,75,65,46,61,51,52,58,57,44,41,43,88,100,72,44,40,37,43,43,46,56,56,56,47,47,46,41,46,41,84,98,84,25,16,14,8,6,7,6,5,94,100,82,24,19,12,11,6,6,5,7,36,54,94,93,43,23,15,11,8,7,6,6,6,16,21,8,88,98,90,35,16,12,9,7,8,8,7,6,7,6,5,5,7,16,6,6,38,92,96,74,42,32,35,33,35,43,22,75,94,87,28,16,13,16,16,15" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="73,50,34,14,69,30,14,98,78,33,19,14,11,7,7,10,59,46,28,68,40,13,11,10,7,9,53,70,54,66,51,34,37,26,61,65,58,51,38,35,39,57,53,41,34,62,50,51,57,60,49,43,66,57,53,35,64,56,50,38,66,49,41,34,56,54,81,94,56,56,45,46,24,65,57,42,29,97,97,54,39,52,51,58,51,53,32,36,56,65,98,98,59,49,49,65,56,66,49,48,35,74,61,47,60,74,74,53,42,25,52,61,37,66,52,38,57,56,54,57,52,64,59,52,63,65,73,62,66,63,55,41,36,58,58,77,100,68,53,45,38,66,53,44" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-14/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-15" data-task="remove" open>
+      <summary><div class="case-meta"><span class="task remove">Remove</span></div><strong>Remove the sound of a vehicle backing up with repeated beeps.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-15/source-revised.webp" alt="A man speaking on a windy roadside with a utility truck behind him" width="1280" height="358" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-15/target-revised.webp" alt="The same man and roadside scene with the utility truck removed" width="1280" height="359" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="49,61,50,43,57,32,23,67,84,67,56,76,76,90,82,69,59,32,47,48,44,44,63,57,54,45,52,42,53,54,45,46,50,43,28,22,27,25,34,40,32,27,42,88,20,32,28,25,23,23,32,46,28,32,27,32,33,26,32,51,40,45,63,57,60,92,81,39,33,37,73,66,85,48,83,81,59,79,36,37,56,82,21,45,42,20,32,29,31,80,27,28,54,51,59,57,51,65,36,44,34,32,32,49,41,68,64,44,41,35,100,100,53,35,50,48,69,59,66,68,56,53,64,54,71,87,62,68,72,43,54,92,90,81,82,74,32,38,41,40,32,31,44,36" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="46,58,62,34,52,25,18,57,83,69,45,68,66,77,65,60,46,27,39,34,41,37,69,43,46,40,41,34,46,47,37,36,41,42,26,21,23,21,27,36,27,23,28,54,16,27,23,22,22,20,28,26,25,27,27,23,28,23,28,36,35,35,47,57,47,78,95,43,27,31,53,56,40,43,78,68,51,30,27,32,37,40,19,41,34,15,17,30,25,29,24,20,49,36,64,58,48,60,30,36,29,24,28,40,40,55,52,40,36,30,99,100,55,28,45,32,54,60,68,53,58,44,46,49,60,88,54,61,55,38,40,75,77,61,89,93,29,40,33,37,31,25,39,32" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="44,62,59,32,49,24,19,57,77,59,44,64,57,83,63,56,49,27,40,34,45,38,48,46,45,38,41,35,48,43,41,37,38,42,23,17,21,19,28,34,21,20,23,50,15,24,17,22,12,15,24,28,22,20,21,15,22,21,27,40,33,29,40,53,40,76,69,36,27,27,50,54,71,31,82,66,50,33,28,28,50,38,22,38,38,17,17,30,28,70,25,18,55,37,56,55,54,49,26,37,28,26,28,41,39,51,55,38,37,35,98,100,60,33,42,38,54,63,67,53,56,45,49,42,61,84,51,62,51,40,37,75,74,70,75,83,27,27,27,33,27,24,34,30" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="48,56,41,24,42,24,14,56,79,59,52,93,95,94,85,66,56,27,29,36,46,40,51,55,53,45,44,37,50,58,44,39,39,29,14,22,21,20,16,26,20,23,25,31,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,23,18,18,20,24,22,26,25,24,30,29,45,31,59,54,61,72,34,33,50,100,7,27,34,1,14,17,28,71,25,13,39,40,63,57,55,69,37,46,33,33,28,40,38,71,73,43,45,34,33,21,36,30,48,35,70,69,79,70,58,53,61,58,72,82,74,82,92,43,31,26,31,24,30,27,29,33,38,37,28,29,40,26" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="28,60,65,57,65,68,41,70,79,72,73,69,73,90,80,78,84,64,78,69,75,77,79,76,62,62,87,79,77,76,52,58,61,54,48,41,48,31,44,57,46,46,51,47,45,47,39,40,28,29,35,41,39,36,36,44,49,49,51,50,51,53,50,39,47,59,47,55,48,47,58,47,54,40,56,84,68,92,58,72,90,98,67,65,67,70,81,82,74,99,54,68,94,66,97,86,64,86,70,94,77,75,61,67,76,72,67,76,80,91,90,93,83,80,76,76,73,87,77,76,80,70,58,62,77,94,75,85,73,52,52,86,100,45,61,72,51,47,50,63,43,39,55,48" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="50,63,46,37,60,34,25,65,83,58,58,83,77,84,92,67,56,27,45,46,41,42,59,54,50,44,52,41,53,50,47,57,44,37,25,21,26,24,33,34,27,24,35,93,18,29,25,23,21,25,33,41,23,30,24,27,28,26,29,47,40,40,62,57,62,96,76,41,32,34,72,77,79,44,82,86,57,77,31,36,54,73,22,46,41,18,26,28,30,87,25,27,50,48,57,51,47,59,33,42,31,30,31,46,36,68,57,45,41,35,99,100,47,35,44,39,63,58,66,65,57,48,60,47,68,87,62,66,67,44,49,88,95,87,89,85,32,36,35,36,28,29,47,35" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-15/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+      <details class="case" id="case-16" data-task="replace" open>
+      <summary><div class="case-meta"><span class="task replace">Replace</span></div><strong>Replace the sound of typing on a keyboard with flowing water.</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="case-body">
+        <div class="case-scenes">
+          <figure>
+            <figcaption>Source Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-16/source-panorama.webp" alt="Goats and two men in a rustic open shelter with hands typing on a laptop in the foreground" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+          <figure>
+            <figcaption>Target Scene</figcaption>
+            <img class="scene-preview" src="assets/scenes/case-16/target-panorama.webp" alt="The same men and goats, with water flowing into a basin in the foreground" width="1280" height="360" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="library-tracks"><div class="track ">
+      <div class="track-title">Source audio</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play Source audio"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="24,23,29,26,39,30,21,18,14,27,33,28,27,26,26,28,30,26,26,21,26,18,17,17,23,20,82,21,23,22,25,20,20,18,16,23,17,18,19,36,59,58,44,37,20,20,68,87,47,52,67,73,80,99,75,95,95,90,93,73,77,71,71,87,75,74,66,44,44,47,22,32,44,67,39,51,46,44,51,31,38,37,31,80,67,33,48,69,69,100,76,33,40,43,38,33,24,25,24,29,21,20,19,16,24,30,33,27,33,38,34,39,37,52,57,37,47,16,17,13,30,28,33,34,33,33,32,35,32,29,41,29,24,22,22,30,29,32,42,32,24,32,26,28" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek Source audio">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/input.wav" aria-label="Source audio"></audio>
+    </div><div class="track ours">
+      <div class="track-title">RFM-Editing 2</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing 2"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="36,34,37,47,31,30,28,26,30,28,33,36,32,37,31,35,30,29,38,30,31,31,28,27,27,26,25,34,34,31,29,31,30,28,33,30,34,36,32,42,53,58,41,42,33,28,62,80,43,51,67,66,68,100,61,87,84,86,94,72,65,63,62,67,62,55,73,45,41,49,33,34,36,67,34,45,51,41,54,34,41,43,32,65,64,49,42,64,63,100,69,38,39,41,45,39,27,31,37,28,31,29,26,29,30,33,34,39,34,37,41,38,48,53,34,42,37,55,30,26,50,35,34,39,36,36,36,36,35,33,30,31,32,28,32,36,36,43,43,33,29,33,31,33" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing 2">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/s3.wav" aria-label="RFM-Editing 2"></audio>
+    </div><div class="track ">
+      <div class="track-title">RFM-Editing</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play RFM-Editing"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="43,40,39,46,37,38,40,36,38,38,41,45,40,41,39,42,38,37,46,36,35,41,35,36,36,36,33,43,38,40,40,39,35,39,43,41,42,39,38,40,56,65,40,48,38,34,63,85,46,54,67,69,73,100,62,79,94,94,95,73,66,63,64,69,65,69,78,42,42,45,33,40,38,63,42,51,53,43,53,41,48,51,40,67,71,56,46,62,67,99,83,52,47,50,53,43,38,40,47,41,42,40,35,40,41,37,39,41,41,44,51,53,50,58,48,56,39,62,47,40,45,44,45,44,42,43,40,52,49,45,40,44,43,40,41,47,41,41,40,42,40,40,41,45" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek RFM-Editing">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/s1.wav" aria-label="RFM-Editing"></audio>
+    </div><div class="track ">
+      <div class="track-title">MMEdit (official)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play MMEdit (official)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="21,21,24,22,26,26,25,21,23,22,22,24,23,23,22,23,21,21,23,27,24,25,23,24,25,28,29,28,29,37,58,66,82,94,98,78,92,69,47,44,41,35,36,30,31,27,29,29,30,47,61,53,40,39,34,57,47,28,26,25,25,24,27,49,46,51,74,46,27,25,22,19,18,18,18,21,20,18,18,16,18,19,22,22,22,20,23,43,36,46,50,60,47,28,24,27,29,29,28,30,31,30,29,31,33,36,36,30,25,29,28,25,27,28,30,29,25,24,23,23,22,18,20,22,21,19,22,21,23,20,21,23,21,21,19,25,23,23,38,50,42,40,100,100" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek MMEdit (official)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/s2.wav" aria-label="MMEdit (official)"></audio>
+    </div><div class="track ">
+      <div class="track-title">AudioEditor</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play AudioEditor"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="58,52,52,48,46,52,63,42,10,16,22,25,30,25,30,30,29,34,31,28,20,24,26,25,25,24,64,37,19,26,16,17,17,17,19,30,18,21,20,22,21,24,22,23,20,22,68,58,64,75,86,74,78,87,63,63,74,69,98,90,84,86,90,98,83,78,68,70,100,100,36,72,60,100,22,79,70,20,69,66,41,39,22,40,46,57,65,76,80,99,58,59,59,61,41,26,24,31,30,30,32,36,28,29,33,27,33,31,45,63,59,57,57,61,51,50,31,24,23,24,29,46,77,79,73,65,66,57,54,54,30,19,22,21,20,22,22,20,25,24,24,26,34,44" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek AudioEditor">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/s4.wav" aria-label="AudioEditor"></audio>
+    </div><div class="track ">
+      <div class="track-title">SAO-Instruct (fine-tuned)</div>
+
+      <div class="deck">
+        <button class="play" type="button" aria-label="Play SAO-Instruct (fine-tuned)"><span class="play-glyph" aria-hidden="true"></span></button>
+        <div class="timeline">
+          <canvas class="wave" data-peaks="22,24,25,25,23,23,20,24,19,26,29,30,27,28,27,27,26,26,26,24,22,19,23,31,25,20,89,28,21,20,23,22,24,21,23,21,25,22,22,32,50,56,36,33,26,22,67,86,43,50,64,65,69,92,66,92,82,79,86,74,70,63,60,78,72,67,60,41,43,40,25,29,46,64,31,52,50,47,53,30,35,34,31,78,66,35,41,58,82,100,75,35,39,40,35,31,24,27,22,20,21,20,20,21,28,31,30,32,32,38,31,36,36,49,56,38,41,23,22,18,23,27,30,32,33,31,30,32,26,29,39,32,24,24,28,22,29,30,38,33,28,32,26,30" aria-hidden="true"></canvas>
+          <input class="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Seek SAO-Instruct (fine-tuned)">
+        </div>
+        <span class="time" aria-hidden="true">0:10</span>
+      </div>
+      <audio controls preload="none" src="assets/audio/case-16/s5.wav" aria-label="SAO-Instruct (fine-tuned)"></audio>
+    </div></div></div>
+    </details>
+    </div>
+
+  </section>
+</main>
+<footer><div class="wrap footer-inner"><span>RFM-Editing 2</span><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
